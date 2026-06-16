@@ -17,6 +17,120 @@ import { InventoryItem } from '@/types/inventory';
 
 const CHART_COLORS = ['#3b82f6', '#f97316', '#22c55e', '#eab308', '#a855f7', '#ec4899', '#06b6d4', '#84cc16'];
 
+function StatusChart({ data }: { data: Record<string, number> }) {
+  const entries = Object.entries(data);
+  const total = entries.reduce((sum, [, v]) => sum + v, 0);
+  
+  return (
+    <div className="space-y-2">
+      {entries.map(([status, count]) => (
+        <div key={status} className="flex items-center gap-2">
+          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getStatusColor(status) }} />
+          <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div 
+              className="h-full rounded-full" 
+              style={{ backgroundColor: getStatusColor(status), width: `${(count / total) * 100}%` }}
+            />
+          </div>
+          <span className="text-sm font-medium w-8 text-right">{count}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function CategoryChart({ data }: { data: Record<string, number> }) {
+  const entries = Object.entries(data);
+  const total = entries.reduce((sum, [, v]) => sum + v, 0);
+  
+  return (
+    <div className="space-y-2">
+      {entries.slice(0, 5).map(([cat, count]) => (
+        <div key={cat} className="flex items-center gap-2">
+          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getCategoryColor(cat) }} />
+          <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div 
+              className="h-full rounded-full" 
+              style={{ backgroundColor: getCategoryColor(cat), width: `${(count / total) * 100}%` }}
+            />
+          </div>
+          <span className="text-sm font-medium w-8 text-right">{count}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ConditionChart({ data }: { data: Record<string, number> }) {
+  return (
+    <div className="grid grid-cols-5 gap-2 h-full">
+      {Object.entries(data).map(([condition, count]) => (
+        <div key={condition} className="flex flex-col items-center justify-end h-full">
+          <div 
+            className="w-full rounded-t-lg transition-all hover:opacity-80" 
+            style={{ backgroundColor: getConditionColor(condition), height: `${(count / 20) * 100}%` }}
+          />
+          <span className="text-xs mt-2 capitalize text-gray-600 dark:text-gray-400">
+            {condition === 'like-new' ? 'LN' : condition.charAt(0).toUpperCase()}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function getStatusColor(status: string): string {
+  const colors: Record<string, string> = {
+    draft: '#6b7280',
+    listed: '#3b82f6',
+    sold: '#22c55e',
+    archived: '#9ca3af',
+  };
+  return colors[status] || '#6b7280';
+}
+
+function getCategoryColor(cat: string): string {
+  const idx = Object.keys(CHART_COLORS).findIndex(c => c === cat);
+  return CHART_COLORS[idx % CHART_COLORS.length];
+}
+
+function getConditionColor(condition: string): string {
+  const colors: Record<string, string> = {
+    'new': '#22c55e',
+    'like-new': '#3b82f6',
+    'good': '#eab308',
+    'fair': '#f97316',
+    'poor': '#ef4444',
+  };
+  return colors[condition] || '#6b7280';
+}
+
+function MetricCard({ title, value, icon: Icon, color }: { title: string; value: string | number; icon: React.ComponentType<{ className?: string }>; color: string }) {
+  const colors = {
+    blue: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
+    green: 'bg-green-500/10 text-green-600 dark:text-green-400',
+    orange: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+    purple: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
+    gray: 'bg-gray-500/10 text-gray-600 dark:text-gray-400',
+  };
+  
+  return (
+    <Card className="border-gray-200 dark:border-gray-700">
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{title}</p>
+            <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">{value}</p>
+          </div>
+          <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center', colors[color as keyof typeof colors] || colors.gray)}>
+            <Icon className="w-6 h-6" />
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function Analytics() {
   const { items } = useInventory();
 
@@ -41,13 +155,7 @@ export function Analytics() {
       return acc;
     }, {} as Record<string, number>);
 
-    const monthlyData = items.reduce((acc, item) => {
-      const month = item.createdAt.slice(0, 7); // YYYY-MM
-      acc[month] = (acc[month] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    return { total, byStatus, byCategory, totalValue, soldValue, avgPrice, byCondition, monthlyData };
+    return { total, byStatus, byCategory, totalValue, soldValue, avgPrice, byCondition };
   }, [items]);
 
   if (items.length === 0) {
@@ -86,9 +194,7 @@ export function Analytics() {
             <CardTitle className="flex items-center gap-2"><PieChart className="w-5 h-5" /> Items by Status</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center">
-              <StatusChart data={stats.byStatus} />
-            </div>
+            <StatusChart data={stats.byStatus} />
             <div className="flex flex-wrap gap-4 mt-4 justify-center">
               {Object.entries(stats.byStatus).map(([status, count]) => (
                 <div key={status} className="flex items-center gap-2">
@@ -106,9 +212,7 @@ export function Analytics() {
             <CardTitle className="flex items-center gap-2"><BarChart2 className="w-5 h-5" /> Items by Category</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center">
-              <CategoryChart data={stats.byCategory} />
-            </div>
+            <CategoryChart data={stats.byCategory} />
             <div className="flex flex-wrap gap-4 mt-4 justify-center">
               {Object.entries(stats.byCategory).map(([cat, count]) => (
                 <div key={cat} className="flex items-center gap-2">
@@ -129,6 +233,28 @@ export function Analytics() {
             <CardTitle className="flex items-center gap-2"><Clock className="w-5 h-5" /> Items by Condition</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64 flex items-center justify-center">
-              <ConditionChart data={stats.byCondition} />
-            </div
+            <ConditionChart data={stats.byCondition} />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Target className="w-5 h-5" /> Quick Stats</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <p className="text-xs text-gray-500 dark:text-gray-400">Total Value</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">${stats.totalValue.toLocaleString()}</p>
+              </div>
+              <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <p className="text-xs text-gray-500 dark:text-gray-400">Avg Price</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">${Math.round(stats.avgPrice).toLocaleString()}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
