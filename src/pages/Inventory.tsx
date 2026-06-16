@@ -19,38 +19,32 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent } from '@/components/ui/card';
-import<dyad-write path="src/pages/Inventory.tsx" description="Fixing Select onValueChange type mismatches">
-"use client";
-
-import { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  Package, 
-  Search, 
-  Filter, 
-  Plus, 
-  Eye, 
-  Edit, 
-  Trash2,
-  MoreVertical,
-  Grid,
-  List,
-  SortAsc,
-  SortDesc
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { cn } from '@/lib/utils';
 import { useInventory } from '@/hooks/useInventory';
 import { CATEGORIES, CONDITION_LABELS, STATUS_LABELS, ItemStatus } from '@/types/inventory';
 import { format } from 'date-fns';
-import { cn } from '@/lib/utils';
+
+const conditionColors: Record<string, string> = {
+  'new': 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  'like-new': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  'good': 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  'fair': 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+  'poor': 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+};
+
+const statusColors: Record<ItemStatus, string> = {
+  draft: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+  listed: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  sold: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  archived: 'bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-500',
+};
 
 export function Inventory() {
-  const { items, loading, removeItem } = useInventory();
+  const { items, loading } = useInventory();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ItemStatus | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -90,11 +84,10 @@ export function Inventory() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Inventory</h1>
-          <p className="text-gray-500 dark:text-gray-400">{items.length} items in your collection</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">{items.length} items in your collection</p>
         </div>
         <Button asChild className="bg-gradient-to-r from-blue-600 to-orange-500">
           <Link to="/add">
@@ -104,8 +97,7 @@ export function Inventory() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <Card>
+      <Card className="border-gray-200 dark:border-gray-700">
         <CardContent className="p-4">
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
@@ -181,7 +173,6 @@ export function Inventory() {
         </CardContent>
       </Card>
 
-      {/* Items Grid/List */}
       {filteredItems.length === 0 ? (
         <div className="text-center py-16">
           <Package className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-600 mb-4" />
@@ -190,7 +181,7 @@ export function Inventory() {
           <Button asChild className="bg-gradient-to-r from-blue-600 to-orange-500">
             <Link to="/add">
               <Plus className="w-4 h-4 mr-2" />
-              Add Item
+              Add Your First Item
             </Link>
           </Button>
         </div>
@@ -214,47 +205,70 @@ export function Inventory() {
           ))}
         </div>
       ) : (
-        <Card>
+        <Card className="border-gray-200 dark:border-gray-700 overflow-hidden">
+          <CardHeader className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <CardTitle className="text-lg flex items-center justify-between">
+              Inventory ({filteredItems.length} items)
+            </CardTitle>
+          </CardHeader>
           <CardContent className="p-0">
-            <div className="divide-y divide-gray-200 dark:divide-gray-700">
-              {filteredItems.map(item => (
-                <div key={item.id} className="flex items-center gap-4 p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                  {item.photos[0] ? (
-                    <img src={item.photos[0]} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
-                  ) : (
-                    <div className="w-16 h-16 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                      <Package className="w-6 h-6 text-gray-400" />
-                    </div>
-                  )}
-                  <div className="flex-1 min-w-0">
-                    <Link to={`/item/${item.id}`} className="font-medium text-gray-900 dark:text-white hover:text-blue-600 transition-colors truncate">
-                      {item.name}
-                    </Link>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{item.description || 'No description'}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-xs capitalize">
-                        {CATEGORIES.find(c => c.id === item.category)?.name || item.category}
-                      </Badge>
-                      <Badge variant="secondary" className="text-xs capitalize">
-                        {CONDITION_LABELS[item.condition]}
-                      </Badge>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-gray-900 dark:text-white">${item.suggestedPrice?.toLocaleString() || 0}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{format(new Date(item.createdAt), 'MMM d')}</p>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link to={`/item/${item.id}`}><Eye className="w-4 h-4" /></Link>
-                    </Button>
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link to={`/add/${item.id}`}><Edit className="w-4 h-4" /></Link>
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <ScrollArea className="h-[60vh]">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Item</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500000 dark:text-gray-400 uppercase tracking-wider hidden md:table-cell">Category</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider hidden lg:table-cell">Condition</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-right">Est. Value</th>
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                  {filteredItems.map((item) => (
+                    <tr key={item.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                      <td className="px-6 py-4">
+                        <Link to={`/item/${item.id}`} className="flex items-center gap-3 group">
+                          {item.photos[0] ? (
+                            <img src={item.photos[0]} alt={item.name} className="w-12 h-12 rounded-lg object-cover" />
+                          ) : (
+                            <div className="w-12 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                              <Package className="w-5 h-5 text-gray-400" />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-medium text-gray-900 dark:text-white truncate group-hover:text-blue-600 transition-colors">{item.name}</p>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 truncate">{item.description || 'No description'}</p>
+                            <p className="text-xs text-gray-400 dark:text-gray-500">{format(new Date(item.createdAt), 'MMM d, yyyy')}</p>
+                          </div>
+                        </Link>
+                      </td>
+                      <td className="px-6 py-4 hidden md:table-cell">
+                        <span className="text-sm text-gray-600 dark:text-gray-300 capitalize">{CATEGORIES.find(c => c.id === item.category)?.name || item.category}</span>
+                        {item.subcategory && <span className="text-xs text-gray-400 ml-1">/ {item.subcategory}</span>}
+                      </td>
+                      <td className="px-6 py-4 hidden lg:table-cell">
+                        <Badge variant="outline" className={conditionColors[item.condition]}>{CONDITION_LABELS[item.condition]}</Badge>
+                      </td>
+                      <td className="px-6 py-4">
+                        <Badge variant="outline" className={statusColors[item.status]}>{STATUS_LABELS[item.status]}</Badge>
+                      </td>
+                      <td className="px-6 py-4 text-right font-medium text-gray-900 dark:text-white">${item.suggestedPrice.toLocaleString() || 0}</td>
+                      <td className="px-6 py-4 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link to={`/item/${item.id}`}><Eye className="w-4 h-4" /></Link>
+                          </Button>
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link to={`/add/${item.id}`}><Edit className="w-4 h-4" /></Link>
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollArea>
           </CardContent>
         </Card>
       )}

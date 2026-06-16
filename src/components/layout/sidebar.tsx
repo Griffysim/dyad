@@ -45,7 +45,6 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
         'fixed left-0 top-0 z-40 h-screen bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ease-in-out flex flex-col',
         isCollapsed ? 'w-16' : 'w-64'
       )}>
-        {/* Logo/Brand */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-gray-200 dark:border-gray-700">
           <Link to="/" className="flex items-center gap-3" aria-label="Go to dashboard">
             <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-orange-500 rounded-xl flex items-center justify-center">
@@ -66,11 +65,10 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           </Button>
         </div>
 
-        {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => {
             const isActive = location.pathname === item.path || (item.path !== '/' && location.pathname.startsWith(item.path));
-            const badgeCount = item.badge === 'items' ? 0 : null; // Would connect to actual count
+            const badgeCount = item.badge === 'items' ? 0 : null;
             
             return (
               <Tooltip key={item.path} open={isCollapsed && tooltipsOpen[item.path]} onOpenChange={(open) => setTooltipsOpen(prev => ({ ...prev, [item.path]: open }))}>
@@ -110,7 +108,6 @@ export function Sidebar({ isCollapsed, onToggle }: SidebarProps) {
           })}
         </nav>
 
-        {/* Bottom Section */}
         <div className="p-3 border-t border-gray-200 dark:border-gray-700">
           {!isCollapsed && (
             <div className="rounded-xl bg-gradient-to-r from-blue-500/10 to-orange-500/10 p-4">
