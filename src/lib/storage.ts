@@ -9,11 +9,11 @@ interface InventoryDB extends DBSchema {
   };
   settings: {
     key: string;
-    value: AppSettings;
+    value: AppSettings & { key: string };
   };
   aiCache: {
     key: string;
-    value: { data: unknown; timestamp: number };
+    value: { key: string; data: unknown; timestamp: number };
     indexes: { 'by-timestamp': number };
   };
 }
