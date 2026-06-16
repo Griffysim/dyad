@@ -1,5 +1,3 @@
-{"description": "Fixing syntax error in AddItem.tsx"}
-<dyad-write path="src/pages/AddItem.tsx" description="Fixing AddItem page with correct syntax">
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -454,7 +452,7 @@ export function AddItem() {
                       <div key={i} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
                         <div>
                           <p className="text-sm font-medium">{sale.title}</p>
-                          <p className="text-xs text-gray-500">{PLATFORM_LABELS[sale.platform]} • {sale.condition} • {format(new Date(sale.date), 'MMM d, yyyy')}</p>
+                          <p className="text-xs text-gray-500">{PLATFORM_LABELS[sale.platform]} • {sale.condition} • {new Date(sale.date).toLocaleDateString()}</p>
                         </div>
                         <span className="font-bold text-green-600 dark:text-green-400">${sale.price}</span>
                       </div>
