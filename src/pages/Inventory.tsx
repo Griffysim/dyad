@@ -20,6 +20,29 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
+import<dyad-write path="src/pages/Inventory.tsx" description="Fixing Select onValueChange type mismatches">
+"use client";
+
+import { useState, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { 
+  Package, 
+  Search, 
+  Filter, 
+  Plus, 
+  Eye, 
+  Edit, 
+  Trash2,
+  MoreVertical,
+  Grid,
+  List,
+  SortAsc,
+  SortDesc
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useInventory } from '@/hooks/useInventory';
 import { CATEGORIES, CONDITION_LABELS, STATUS_LABELS, ItemStatus } from '@/types/inventory';
@@ -94,7 +117,7 @@ export function Inventory() {
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as ItemStatus | 'all')}>
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ItemStatus | 'all')}>
               <SelectTrigger className="w-full sm:w-40">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
@@ -106,7 +129,7 @@ export function Inventory() {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as string)}>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
               <SelectTrigger className="w-full sm:w-48">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
@@ -118,7 +141,7 @@ export function Inventory() {
               </SelectContent>
             </Select>
             <div className="flex items-center gap-2">
-              <Select value={sortBy} onValueChange={(value) => setSortBy(value as 'date' | 'price' | 'name')}>
+              <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'price' | 'name')}>
                 <SelectTrigger className="w-32">
                   <SelectValue />
                 </SelectTrigger>

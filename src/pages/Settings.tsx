@@ -35,7 +35,7 @@ const OPENROUTER_MODELS = [
   { id: 'anthropic/claude-3-haiku', name: 'Claude 3 Haiku', description: 'Fast & cost-effective' },
   { id: 'openai/gpt-4o', name: 'GPT-4o', description: 'Latest OpenAI model' },
   { id: 'openai/gpt-4o-mini', name: 'GPT-4o Mini', description: 'Fast & affordable' },
-  { id: 'google/gemini-pro-1.5', name: 'Gemini 1.5 Pro', description: "Google's latest model" },
+  { id: 'google/gemini-pro-1.5', name: 'Gemini 1.5 Pro', description: 'Google\'s latest model' },
   { id: 'meta-llama/llama-3.1-70b-instruct', name: 'Llama 3.1 70B', description: 'Open source, good quality' },
   { id: 'mistralai/mistral-large', name: 'Mistral Large', description: 'Strong multilingual support' },
 ];
