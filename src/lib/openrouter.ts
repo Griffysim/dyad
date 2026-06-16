@@ -159,7 +159,7 @@ export async function chatWithAI(messages: OpenRouterMessage[], settings: AppSet
 export async function testAPIKey(apiKey: string, model: string): Promise<boolean> {
   try {
     const response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
-      method: 'POST: 'POST',
+      method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',

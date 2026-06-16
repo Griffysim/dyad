@@ -29,7 +29,6 @@ export function MainLayout() {
       <Sidebar 
         isCollapsed={isSidebarCollapsed} 
         onToggle={toggleSidebar} 
-        className={cn('lg:translate-x-0', isMobileMenuOpen && 'translate-x-0')}
       />
 
       {/* Main Content */}
