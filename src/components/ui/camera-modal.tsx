@@ -5,6 +5,7 @@ import { X, ChevronLeft, ChevronRight, Camera, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useCamera } from '@/hooks/useCamera';
+import { cn } from '@/lib/utils';
 
 interface CameraModalProps {
   isOpen: boolean;
