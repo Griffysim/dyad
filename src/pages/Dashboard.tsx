@@ -86,7 +86,7 @@ export function Dashboard() {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your reselling inventory</p>
         </div>
-        <Button onClick={() => setShowAddModal(true)} className="bg-gradient-to-r from-blue-600 to-orange-500 hover:from-blue-700 hover:to-orange-600">
+        <Button onClick={() => setShowAddModal(true)} className="bg-gradient-to-r from-blue-600 to-orange-500">
           <Plus className="w-4 h-4 mr-2" />
           Add Item
         </Button>
@@ -119,7 +119,7 @@ export function Dashboard() {
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ItemStatus | 'all')}>
+            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as ItemStatus | 'all')}>
               <SelectTrigger className="w-full sm:w-40">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
@@ -131,7 +131,7 @@ export function Dashboard() {
                 <SelectItem value="archived">Archived</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as string)}>
               <SelectTrigger className="w-full sm:w-48">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
@@ -142,7 +142,7 @@ export function Dashboard() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'date' | 'price' | 'name')}>
+            <Select value={sortBy} onValueChange={(value) => setSortBy(value as 'date' | 'price' | 'name')}>
               <SelectTrigger className="w-full sm:w-40">
                 <SelectValue placeholder="Sort" />
               </SelectTrigger>

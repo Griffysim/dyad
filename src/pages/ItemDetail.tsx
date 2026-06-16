@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useInventory } from '@/hooks/useInventory';
-import { CONDITION_LABELS, STATUS_LABELS, PLATFORM_LABELS, CATEGORIES, InventoryItem } from '@/types/inventory';
+import { InventoryItem, CONDITION_LABELS, STATUS_LABELS, PLATFORM_LABELS, CATEGORIES } from '@/types/inventory';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 
@@ -32,7 +32,7 @@ export function ItemDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { items, updateItem, removeItem } = useInventory();
-  const [item, setItem] = useState(items.find(i => i.id === id));
+  const [item, setItem] = useState<InventoryItem | undefined>(items.find(i => i.id === id));
 
   useEffect(() => {
     const found = items.find(i => i.id === id);
@@ -43,7 +43,10 @@ export function ItemDetail() {
     return (
       <div className="text-center py-16">
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Item Not Found</h2>
-        <Button onClick={() => navigate('/inventory')} className="mt-4">Go Back</Button>
+        <p className="text-gray-600 dark:text-gray-400 mb-6">The item you're looking for doesn't exist.</p>
+        <a href="/inventory" className="text-blue-500 hover:text-blue-700 underline">
+          Return to Inventory
+        </a>
       </div>
     );
   }
@@ -123,7 +126,7 @@ export function ItemDetail() {
 
         {/* Details */}
         <div className="lg:col-span-2 space-y-6">
-          <Tabs defaultValue="details">
+          <Tabs defaultValue="details" className="w-full">
             <TabsList>
               <TabsTrigger value="details">Details</TabsTrigger>
               <TabsTrigger value="pricing">Pricing</TabsTrigger>
@@ -173,7 +176,7 @@ export function ItemDetail() {
                   <CardTitle>Pricing Information</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                     <div>
                       <p className="text-sm text-gray-500 dark:text-gray-400">Purchase Price</p>
                       <p className="text-2xl font-bold text-gray-900 dark:text-white">${item.purchasePrice?.toLocaleString() || '—'}</p>
@@ -182,19 +185,11 @@ export function ItemDetail() {
                       <p className="text-sm text-gray-500 dark:text-gray-400">Suggested Price</p>
                       <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">${item.suggestedPrice.toLocaleString()}</p>
                     </div>
-                  </div>
-                  {item.listedPrice && (
-                    <div>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">Listed Price</p>
-                      <p className="text-xl font-semibold text-gray-900 dark:text-white">${item.listedPrice.toLocaleString()}</p>
-                    </div>
-                  )}
-                  {item.soldPrice && (
                     <div>
                       <p className="text-sm text-gray-500 dark:text-gray-400">Sold Price</p>
-                      <p className="text-xl font-semibold text-green-600 dark:text-green-400">${item.soldPrice.toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">${item.soldPrice?.toLocaleString() || '—'}</p>
                     </div>
-                  )}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -255,7 +250,7 @@ export function ItemDetail() {
                     </CardHeader>
                     <CardContent className="space-y-3">
                       <div>
-                        <p className="text-sm text-gray-500">Average Market Price</p>
+                        <p className="text-sm text-gray-500">Average Price</p>
                         <p className="font-semibold">${item.aiSuggestions.marketAnalysis.averagePrice}</p>
                       </div>
                       <div>
@@ -272,28 +267,11 @@ export function ItemDetail() {
                       </div>
                     </CardContent>
                   </Card>
-
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Selling Strategy</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{item.aiSuggestions.sellingStrategy.timingAdvice}</p>
-                      <ul className="space-y-1 text-sm">
-                        {item.aiSuggestions.sellingStrategy.photoTips.map((tip, i) => (
-                          <li key={i} className="flex items-start gap-2">• {tip}</li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                  </Card>
                 </>
               ) : (
                 <div className="text-center py-8">
                   <Sparkles className="w-12 h-12 mx-auto text-gray-300 mb-3" />
                   <p className="text-gray-500 dark:text-gray-400">No AI analysis available</p>
-                  <Button className="mt-4" onClick={() => navigate(`/add/${id}`)}>
-                    Generate AI Suggestions
-                  </Button>
                 </div>
               )}
             </TabsContent>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
-import { X, Camera, RotateCw, ChevronLeft, ChevronRight, Check, Trash2, Download } from 'lucide-react';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { X, ChevronLeft, ChevronRight, Camera, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useCamera } from '@/hooks/useCamera';
 
 interface CameraModalProps {
@@ -14,181 +14,112 @@ interface CameraModalProps {
 }
 
 export function CameraModal({ isOpen, onClose, onCapture, existingPhotos = [] }: CameraModalProps) {
-  const [capturedPhotos, setCapturedPhotos] = useState<string[]>([]);
+  const { stream, error, videoRef, canvasRef, startCamera, stopCamera, switchCamera, capturePhoto, facingMode } = useCamera();
   const [previewIndex, setPreviewIndex] = useState(0);
-  const [showPreview, setShowPreview] = useState(false);
-  const { stream, error, videoRef, canvasRef, startCamera, stopCamera, switchCamera, capturePhoto, facingMode, isActive } = useCamera();
+  const [allPhotos, setAllPhotos] = useState<string[]>(existingPhotos);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !stream) {
       startCamera();
-      setCapturedPhotos(existingPhotos || []);
-    } else {
-      stopCamera();
-      setCapturedPhotos([]);
-      setShowPreview(false);
-      setPreviewIndex(0);
     }
-    return () => stopCamera();
-  }, [isOpen, existingPhotos, startCamera, stopCamera]);
+    return () => {
+      stopCamera();
+    };
+  }, [isOpen, stream, startCamera, stopCamera]);
 
-  const allPhotos = [...existingPhotos, ...capturedPhotos];
-
-  const handleCapture = () => {
+  const handleCapture = useCallback(() => {
     const photo = capturePhoto();
     if (photo) {
-      setCapturedPhotos(prev => [...prev, photo]);
+      setAllPhotos(prev => [...prev, photo]);
+      onCapture(photo);
     }
-  };
+  }, [capturePhoto, onCapture]);
 
-  const handleConfirm = () => {
-    if (showPreview && allPhotos[previewIndex]) {
+  const handleUsePhoto = () => {
+    if (allPhotos[previewIndex]) {
       onCapture(allPhotos[previewIndex]);
       onClose();
-    } else if (!showPreview && capturedPhotos.length > 0) {
-      onCapture(capturedPhotos[capturedPhotos.length - 1]);
-      onClose();
     }
   };
-
-  const handleDelete = () => {
-    if (showPreview) {
-      if (previewIndex < existingPhotos.length) {
-        // Can't delete existing photos from here
-      } else {
-        const capturedIndex = previewIndex - existingPhotos.length;
-        setCapturedPhotos(prev => prev.filter((_, i) => i !== capturedIndex));
-        if (previewIndex > 0) setPreviewIndex(prev => prev - 1);
-      }
-    } else if (capturedPhotos.length > 0) {
-      setCapturedPhotos(prev => prev.slice(0, -1));
-    }
-  };
-
-  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90">
-      <div className="w-full h-full max-w-4xl max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-white/10">
-          <h2 className="text-lg font-semibold text-white">Camera</h2>
-          <div className="flex items-center gap-2">
-            {showPreview && allPhotos.length > 1 && (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl w-full h-[90vh] p-0">
+        <DialogHeader className="p-4 pb-0">
+          <DialogTitle>Capture Photo</DialogTitle>
+        </DialogHeader>
+        <div className="p-4 space-y-4">
+          {error && (
+            <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400">
+              {error}
+            </div>
+          )}
+          
+          <div className="relative aspect-video bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden">
+            {stream ? (
               <>
-                <Button variant="ghost" size="icon" onClick={() => setPreviewIndex(Math.max(0, previewIndex - 1))} disabled={previewIndex === 0} className="text-white">
-                  <ChevronLeft className="w-6 h-6" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => setPreviewIndex(Math.min(allPhotos.length - 1, previewIndex + 1))} disabled={previewIndex === allPhotos.length - 1} className="text-white">
-                  <ChevronRight className="w-6 h-6" />
-                </Button>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+                <canvas ref={canvasRef} className="hidden" />
               </>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center">
+                <div className="text-center">
+                  <Camera className="w-12 h-12 mx-auto text-gray-400 mb-2" />
+                  <p className="text-gray-500 dark:text-gray-400">Camera not available</p>
+                </div>
+              </div>
             )}
-            <Button variant="ghost" size="icon" onClick={onClose} className="text-white">
-              <X className="w-6 h-6" />
+          </div>
+
+          <div className="flex items-center justify-between">
+            <Button variant="outline" onClick={switchCamera} disabled={!stream}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Switch Camera
+            </Button>
+            
+            <div className="flex gap-2">
+              <Button variant="outline" size="icon" onClick={() => setPreviewIndex(Math.max(0, previewIndex - 1))} disabled={previewIndex === 0}>
+                <ChevronLeft className="w-6 h-6" />
+              </Button>
+              <Button variant="outline" size="icon" onClick={() => setPreviewIndex(Math.min(allPhotos.length - 1, previewIndex + 1))} disabled={previewIndex === allPhotos.length - 1}>
+                <ChevronRight className="w-6 h-6" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <Button onClick={handleCapture} disabled={!stream} className="flex-1">
+              <Camera className="w-4 h-4 mr-2" />
+              Capture
+            </Button>
+            <Button onClick={handleUsePhoto} disabled={allPhotos.length === 0} className="flex-1">
+              Use This Photo
             </Button>
           </div>
-        </div>
 
-        {/* Camera View / Preview */}
-        <div className="flex-1 relative overflow-hidden bg-black">
-          {showPreview && allPhotos[previewIndex] ? (
-            <div className="w-full h-full flex items-center justify-center">
-              <img src={allPhotos[previewIndex]} alt="Preview" className="max-w-full max-h-full object-contain" />
+          {allPhotos.length > 0 && (
+            <div className="grid grid-cols-6 gap-2">
+              {allPhotos.map((photo, i) => (
+                <button
+                  key={i}
+                  onClick={() => setPreviewIndex(i)}
+                  className={cn(
+                    "aspect-square rounded-lg overflow-hidden border-2 transition-all",
+                    previewIndex === i ? 'border-orange-500' : 'border-transparent'
+                  )}
+                >
+                  <img src={photo} alt={`Photo ${i + 1}`} className="w-full h-full object-cover" />
+                </button>
+              ))}
             </div>
-          ) : (
-            <>
-              <video
-                ref={videoRef}
-                className="w-full h-full object-cover"
-                autoPlay
-                playsInline
-                style={{ transform: facingMode === 'user' ? 'scaleX(-1)' : 'none' }}
-              />
-              {error && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-white p-4 text-center">
-                  <p>{error}</p>
-                  <p className="text-sm text-gray-400 mt-2">Please allow camera access in browser settings</p>
-                </div>
-              )}
-            </>
           )}
         </div>
-
-        {/* Controls */}
-        <div className="flex items-center justify-between p-4 border-t border-white/10 bg-black/50">
-          <div className="flex items-center gap-2">
-            {capturedPhotos.length > 0 && !showPreview && (
-              <Button variant="outline" size="sm" onClick={() => setShowPreview(true)} className="text-white border-white/20">
-                <Check className="w-4 h-4 mr-2" />
-                Use Photos ({capturedPhotos.length})
-              </Button>
-            )}
-            {showPreview && (
-              <Button variant="outline" size="sm" onClick={() => setShowPreview(false)} className="text-white border-white/20">
-                <X className="w-4 h-4 mr-2" />
-                Retake
-              </Button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" onClick={switchCamera} className="text-white" disabled={!isActive}>
-              <RotateCw className="w-6 h-6" />
-            </Button>
-            {showPreview ? (
-              <Button variant="destructive" size="icon" onClick={handleDelete} className="text-white">
-                <Trash2 className="w-6 h-6" />
-              </Button>
-            ) : (
-              <Button 
-                size="lg" 
-                onClick={handleCapture} 
-                disabled={!isActive}
-                className="w-16 h-16 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center"
-              >
-                <Camera className="w-8 h-8 text-white" />
-              </Button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {showPreview && (
-              <Button variant="outline" size="sm" onClick={handleConfirm} className="text-white border-white/20">
-                <Check className="w-4 h-4 mr-2" />
-                Confirm
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Thumbnail strip */}
-        {(capturedPhotos.length > 0 || existingPhotos.length > 0) && !showPreview && (
-          <div className="p-4 border-t border-white/10 bg-black/50">
-            <div className="flex gap-2 overflow-x-auto pb-2">
-              {existingPhotos.map((photo, i) => (
-                <div key={`existing-${i}`} className="w-20 h-20 flex-shrink-0 relative rounded-lg overflow-hidden border-2 border-white/30">
-                  <img src={photo} alt={`Existing ${i + 1}`} className="w-full h-full object-cover" />
-                </div>
-              ))}
-              {capturedPhotos.map((photo, i) => (
-                <div key={`captured-${i}`} className="w-20 h-20 flex-shrink-0 relative rounded-lg overflow-hidden border-2 border-orange-500">
-                  <img src={photo} alt={`Captured ${i + 1}`} className="w-full h-full object-cover" />
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setCapturedPhotos(prev => prev.filter((_, idx) => idx !== i));
-                    }}
-                    className="absolute top-1 right-1 w-5 h-5 bg-red-500/90 text-white rounded-full flex items-center justify-center"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
