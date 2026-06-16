@@ -1,3 +1,5 @@
+{"description": "Fixing syntax error in AddItem.tsx"}
+<dyad-write path="src/pages/AddItem.tsx" description="Fixing AddItem page with correct syntax">
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -9,13 +11,7 @@ import {
   ArrowLeft, 
   Save, 
   Trash2,
-  Image,
-  Tag,
-  DollarSign,
-  Tag as TagIcon,
-  Smile,
-  Frown,
-  HelpCircle
+  X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,17 +19,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useInventory } from '@/hooks/useInventory';
 import { CameraModal } from '@/components/ui/camera-modal';
 import { AIAssistant } from '@/components/ui/ai-assistant';
 import { InventoryItem, ItemCondition, ItemStatus, CATEGORIES, CONDITION_LABELS, STATUS_LABELS, PLATFORM_LABELS } from '@/types/inventory';
-import { generateAISuggestions } from '@/lib/openrouter';
 import { toast } from 'sonner';
 
 export function AddItem() {
@@ -120,7 +112,7 @@ export function AddItem() {
   };
 
   const handleSave = async () => {
-    if (!item.name.trim()) {
+    if (!item.name?.trim()) {
       toast.error('Please enter an item name');
       return;
     }
@@ -133,7 +125,7 @@ export function AddItem() {
     try {
       const itemData: Omit<InventoryItem, 'id' | 'createdAt' | 'updatedAt'> = {
         name: item.name.trim(),
-        description: item.description.trim(),
+        description: item.description?.trim() || '',
         category: item.category,
         subcategory: item.subcategory,
         condition: item.condition as ItemCondition,
@@ -183,9 +175,9 @@ export function AddItem() {
           <p className="text-gray-500 dark:text-gray-400">Fill in the details below. Use AI to get smart suggestions.</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setShowAI(true)} disabled={generatingAI === (id || 'new')}>
+          <Button variant="outline" onClick={handleGenerateAI} disabled={generatingAI === (id || 'new')}>
             <Sparkles className="w-4 h-4 mr-2" />
-            AI Assistant
+            AI Suggestions
           </Button>
           <Button onClick={handleSave} disabled={saving} className="bg-gradient-to-r from-blue-600 to-orange-500">
             <Save className="w-4 h-4 mr-2" />
@@ -218,7 +210,7 @@ export function AddItem() {
                       onClick={() => removePhoto(index)}
                       className="absolute top-1 right-1 w-6 h-6 bg-red-500/90 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <X className="w-3 h-3" />
                     </button>
                     <span className="absolute bottom-1 left-1 text-xs bg-black/50 text-white px-1.5 rounded">{index + 1}</span>
                   </div>
@@ -311,7 +303,6 @@ export function AddItem() {
                   id="description"
                   value={item.description || ''}
                   onChange={(e) => handleChange('description', e.target.value)}
-                  .target.value)}
                   placeholder="Describe the item... (AI can help write this)"
                   rows={4}
                   className="mt-1"
